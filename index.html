@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小数のわり算練習帳（あまりあり）</title>
+    <!-- Kosugi Maru フォントの読み込み -->
+    <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Noto+Sans+JP:wght@500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --accent-color: #ff9f43;
+            --success-color: #2ecc71;
+            --danger-color: #ff4757;
+            --bg-color: #fdfcf0;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: "Kosugi Maru", "Noto Sans JP", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .no-print {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            width: 100%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        button {
+            font-family: inherit;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.2s;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        .btn-new { background-color: var(--accent-color); }
+        .btn-check { background-color: var(--success-color); }
+        .btn-save { background-color: #9b59b6; }
+        .btn-print { background-color: var(--primary-color); }
+
+        .page {
+            background: white;
+            width: 95%;
+            max-width: 210mm;
+            min-height: 297mm;
+            padding: 15mm;
+            margin: 20px 0;
+            box-sizing: border-box;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 10px;
+            border-bottom: 3px double var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .instruction-banner {
+            background: #fff4e6;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--accent-color);
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            font-size: 18px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .user-info-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .name-box {
+            border-bottom: 2px solid #333;
+            width: 100%;
+            max-width: 350px;
+            display: flex;
+            align-items: baseline;
+            padding-bottom: 2px;
+            white-space: nowrap;
+        }
+
+        .name-box input {
+            border: none;
+            font-family: inherit;
+            font-size: 20px;
+            width: 100%;
+            outline: none;
+            background: transparent;
+        }
+
+        #score-display {
+            font-size: 24px;
+            color: var(--danger-color);
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        .problem-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .problem-card {
+            border-bottom: 1px dashed #eee;
+            padding: 15px 10px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .p-num {
+            width: 35px;
+            height: 35px;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .formula {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 26px;
+            font-weight: bold;
+            flex-wrap: wrap;
+        }
+
+        .ans-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ans-label {
+            font-size: 16px;
+            color: #666;
+            margin-right: -5px;
+        }
+
+        input[type="text"].ans-input {
+            font-family: inherit;
+            font-size: 26px;
+            padding: 5px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            outline: none;
+        }
+
+        .input-q { width: 70px; } /* 商用 */
+        .input-r { width: 100px; } /* あまり用 */
+
+        input[type="text"].ans-input:focus {
+            border-color: var(--primary-color);
+            background-color: #f0f7ff;
+        }
+
+        .mark {
+            margin-left: auto;
+            font-size: 50px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+        .correct, .wrong { color: var(--danger-color); }
+
+        /* モーダル */
+        #modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 80%;
+        }
+
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            .no-print, #modal-overlay, #fireworks { display: none !important; }
+            body { background: white; }
+            .page { box-shadow: none; border: none; width: 100%; margin: 0; padding: 5mm; }
+            .mark, #score-display { display: none !important; }
+            input.ans-input { border: none; border-bottom: 2px solid #333 !important; border-radius: 0; background: transparent; }
+        }
+
+        canvas#fireworks {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2500;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="no-print">
+    <button class="btn-new" onclick="makeProblems()">新しい問題</button>
+    <button class="btn-check" onclick="check()">答え合わせ</button>
+    <button class="btn-save" onclick="downloadResult()">結果を画像で保存</button>
+    <button class="btn-print" onclick="handlePrint()">印刷する</button>
+</div>
+
+<div class="page" id="capture-target">
+    <h1>小数のわり算（商とあまり）</h1>
+
+    <div class="instruction-banner">
+        商（しょう）は<b>整数</b>で求め、<b>あまり</b>も書きましょう。
+    </div>
+
+    <div class="header-info">
+        <div id="today-date" style="font-weight:bold; padding-top:5px;"></div>
+        <div class="user-info-right">
+            <div class="name-box">
+                <span style="flex-shrink:0; margin-right:5px;">なまえ：</span>
+                <input type="text" id="user-name" placeholder="なまえをかいてね">
+            </div>
+            <div id="score-display"></div>
+        </div>
+    </div>
+
+    <div id="problem-area" class="problem-list"></div>
+</div>
+
+<div id="modal-overlay">
+    <div class="modal-content">
+        <h2 id="modal-title"></h2>
+        <p id="modal-message"></p>
+        <button style="background:var(--primary-color); margin-top:15px; color:white; border:none; padding:10px 20px; border-radius:20px; cursor:pointer;" onclick="closeModal()">とじる</button>
+    </div>
+</div>
+
+<script>
+    let problemAnswers = [];
+    let currentScore = 0;
+
+    function handlePrint() {
+        window.focus();
+        setTimeout(() => window.print(), 250);
+    }
+
+    function zenToHan(str) {
+        return str.replace(/[０-９．]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/。/g, ".").trim();
+    }
+
+    const today = new Date();
+    document.getElementById('today-date').innerText = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+
+    function makeProblems() {
+        const area = document.getElementById('problem-area');
+        area.innerHTML = '';
+        document.getElementById('score-display').innerText = '';
+        problemAnswers = [];
+
+        for (let i = 1; i <= 10; i++) {
+            let dividend, divisor, quotient, remainder;
+            
+            // わられる数: 小数第一位または第二位 (2.1 ~ 39.99)
+            if (i <= 5) {
+                dividend = (Math.floor(Math.random() * 200) + 21) / 10; // 2.1 ~ 22.0
+            } else {
+                dividend = (Math.floor(Math.random() * 2000) + 101) / 100; // 1.01 ~ 21.00
+            }
+
+            // わる数: 整数 (3 ~ 9)
+            divisor = Math.floor(Math.random() * 7) + 3;
+
+            // 商を整数で求める
+            quotient = Math.floor(dividend / divisor);
+            // あまりの計算 (浮動小数点誤差を考慮)
+            remainder = Math.round((dividend - (divisor * quotient)) * 100) / 100;
+
+            problemAnswers.push({ q: quotient, r: remainder });
+
+            const card = document.createElement('div');
+            card.className = 'problem-card';
+            card.innerHTML = `
+                <div class="p-num">${i}</div>
+                <div class="formula">
+                    <span>${dividend} ÷ ${divisor} ＝</span>
+                    <div class="ans-group">
+                        <span class="ans-label">商</span>
+                        <input type="text" class="ans-input input-q" id="ans-q-${i}" oninput="this.value=zenToHan(this.value)" placeholder="整数" autocomplete="off">
+                        <span>…</span>
+                        <span class="ans-label">あまり</span>
+                        <input type="text" class="ans-input input-r" id="ans-r-${i}" oninput="this.value=zenToHan(this.value)" placeholder="小数" autocomplete="off">
+                    </div>
+                </div>
+                <div id="mark-${i}" class="mark"></div>
+            `;
+            area.appendChild(card);
+        }
+    }
+
+    function check() {
+        currentScore = 0;
+        let unanswered = false;
+
+        for (let i = 1; i <= 10; i++) {
+            const inputQ = document.getElementById(`ans-q-${i}`);
+            const inputR = document.getElementById(`ans-r-${i}`);
+            const userQStr = inputQ.value;
+            const userRStr = inputR.value;
+            const userQ = parseInt(userQStr);
+            const userR = parseFloat(userRStr);
+            const mark = document.getElementById(`mark-${i}`);
+            
+            if (userQStr === "" || userRStr === "") {
+                unanswered = true;
+                mark.innerHTML = '×';
+                mark.className = 'mark wrong';
+                inputQ.style.borderColor = "#ff4757"; 
+                inputR.style.borderColor = "#ff4757"; 
+                continue;
+            }
+
+            const correctQ = problemAnswers[i-1].q;
+            const correctR = problemAnswers[i-1].r;
+
+            // 商とあまりの両方が一致しているか確認
+            const isQCorrect = (userQ === correctQ);
+            const isRCorrect = (Math.abs(userR - correctR) < 0.0001);
+
+            if (isQCorrect && isRCorrect) {
+                mark.innerHTML = '〇';
+                mark.className = 'mark correct';
+                currentScore += 10;
+                inputQ.style.borderColor = "#2ecc71";
+                inputR.style.borderColor = "#2ecc71";
+            } else {
+                mark.innerHTML = '×';
+                mark.className = 'mark wrong';
+                inputQ.style.borderColor = "#ff4757";
+                inputR.style.borderColor = "#ff4757";
+            }
+        }
+
+        document.getElementById('score-display').innerText = `${currentScore} / 100点`;
+
+        if (currentScore === 100) {
+            launchFireworks();
+            showModal("✨ パーフェクト！ ✨", "全問正解です！あまりの小数点の位置もバッチリですね！");
+        } else if (unanswered) {
+            showModal("答え合わせ", "まだ空いているところがあります。全部うめてみよう！");
+        } else {
+            showModal("答え合わせ", `点数は ${currentScore}点 でした。<br>あまりの小数点は、わられる数の元の位置に合わせるのがポイントですよ！`);
+        }
+    }
+
+    function showModal(title, msg) {
+        document.getElementById('modal-title').innerHTML = title;
+        document.getElementById('modal-message').innerHTML = msg;
+        document.getElementById('modal-overlay').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; }
+
+    async function downloadResult() {
+        const target = document.getElementById('capture-target');
+        const name = document.getElementById('user-name').value || "なまえなし";
+        showModal("保存中", "画像を生成しています...");
+        try {
+            const canvas = await html2canvas(target, { scale: 2, backgroundColor: "#fdfcf0" });
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `小数のわり算あまり_${name}.jpg`;
+            a.click();
+            closeModal();
+        } catch (e) {
+            showModal("エラー", "保存に失敗しました。");
+        }
+    }
+
+    // --- 花火エンジン ---
+    const f_canvas = document.getElementById('fireworks');
+    const ctx = f_canvas.getContext('2d');
+    let particles = [];
+    function f_resize() { f_canvas.width = window.innerWidth; f_canvas.height = window.innerHeight; }
+    window.addEventListener('resize', f_resize);
+    f_resize();
+
+    class Particle {
+        constructor(x, y, color) {
+            this.x = x; this.y = y; this.color = color;
+            this.vel = { x: (Math.random()-0.5)*15, y: (Math.random()-0.5)*15 };
+            this.life = 1.0;
+        }
+        draw() {
+            ctx.globalAlpha = this.life;
+            ctx.fillStyle = this.color;
+            ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI*2); ctx.fill();
+        }
+        update() { this.x += this.vel.x; this.y += this.vel.y; this.vel.y += 0.15; this.life -= 0.02; }
+    }
+
+    let animationId = null;
+    function launchFireworks() {
+        const colors = ['#FF5252', '#FFEB3B', '#2196F3', '#E91E63', '#00E676'];
+        for(let f=0; f<8; f++) {
+            setTimeout(() => {
+                const x = Math.random()*f_canvas.width;
+                const y = Math.random()*f_canvas.height*0.5;
+                const color = colors[Math.floor(Math.random()*colors.length)];
+                for(let i=0; i<40; i++) particles.push(new Particle(x, y, color));
+            }, f*200);
+        }
+        if(!animationId) f_animate();
+    }
+
+    function f_animate() {
+        ctx.clearRect(0,0,f_canvas.width, f_canvas.height);
+        particles = particles.filter(p => p.life > 0);
+        particles.forEach(p => { p.update(); p.draw(); });
+        if(particles.length > 0) animationId = requestAnimationFrame(f_animate);
+        else animationId = null;
+    }
+
+    window.onload = makeProblems;
+</script>
+</body>
+</html>
